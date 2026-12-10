@@ -1,0 +1,4 @@
+SMTP_USER=retoalfilo@gmail.com
+SMTP_PASS=PEGAR_AQUI_LAS_16_LETRAS
+SMTP_FROM_NAME=Reto al Filo
+ADMIN_NOTIFY_EMAIL=retoalfilo@gmail.com

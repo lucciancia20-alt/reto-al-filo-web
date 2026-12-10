@@ -18,6 +18,68 @@ export function resolveNotificationEmail(rawEmail) {
 }
 
 /**
+ * Envía los correos de inscripción (confirmación al participante + aviso a la organización)
+ * mediante la Cloudflare Pages Function `/api/send-registration-email`.
+ */
+export async function sendRegistrationEmailViaApi({
+  registration,
+  uploadedUrl = '',
+  raceTitle = '',
+}) {
+  const payload = {
+    raceTitle: String(raceTitle || '').trim() || 'RETO AL FILO',
+    code: registration?.code || '',
+    fullName: registration?.fullName || '',
+    email: registration?.email || '',
+    dni: registration?.dni || '',
+    birthDate: registration?.birthDate || '',
+    gender: registration?.gender || '',
+    phone: registration?.phone || '',
+    city: registration?.city || '',
+    team: registration?.team || '',
+    shirtSize: registration?.shirtSize || '',
+    bloodType: registration?.bloodType || '',
+    emergencyContactName: registration?.emergencyContactName || '',
+    emergencyContactPhone: registration?.emergencyContactPhone || '',
+    medicalNotes: registration?.medicalNotes || '',
+    distance: registration?.distance || '',
+    paymentPlan: registration?.paymentPlan || 'total',
+    installmentsTotal: registration?.installmentsTotal || 1,
+    installmentAmount: registration?.installmentAmount || '',
+    originalPrice: registration?.originalPrice || '',
+    finalAmount: registration?.finalAmount || registration?.priceSnapshot || '',
+    discountSource: registration?.discountSource || '',
+    discountPercentApplied: registration?.discountPercentApplied || 0,
+    couponCode: registration?.couponCode || '',
+    isLocalResident: Boolean(registration?.isLocalResident),
+    receiptUrl: registration?.receiptUrl || uploadedUrl || '',
+  };
+
+  const response = await fetch('/api/send-registration-email', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    data = null;
+  }
+
+  if (!response.ok || !data?.ok) {
+    const errorMsg =
+      data?.error || `Error HTTP ${response.status} al enviar los correos de inscripción.`;
+    throw new Error(errorMsg);
+  }
+
+  return data;
+}
+
+/**
  * Envía la notificación de inscripción vía EmailJS con logs de diagnóstico completos.
  */
 export async function sendRegistrationNotificationEmail({

@@ -47,7 +47,7 @@ import {
   normalizeCouponCode,
 } from '../firebase/config';
 import {
-  sendRegistrationNotificationEmail,
+  sendRegistrationEmailViaApi,
   sendInstallmentNotificationEmail,
 } from '../utils/emailNotification';
 import { openPrintableWaiver, openPrintableMedicalCert } from '../utils/printableDocs';
@@ -156,6 +156,7 @@ export default function RegistrationModal({
   const [submitError, setSubmitError] = useState('');
   const [birthDateError, setBirthDateError] = useState('');
   const [confirmedReg, setConfirmedReg] = useState(null);
+  const [emailDispatchStatus, setEmailDispatchStatus] = useState(null);
 
   const [instForm, setInstForm] = useState(INITIAL_INSTALLMENT_FORM);
   const [instFile, setInstFile] = useState(null);
@@ -172,6 +173,7 @@ export default function RegistrationModal({
       setSubmitError('');
       setBirthDateError('');
       setSubmitStep('');
+      setEmailDispatchStatus(null);
       setInstError('');
       setInstStep('');
       setCouponError('');
@@ -541,6 +543,7 @@ export default function RegistrationModal({
     setCouponError('');
     setAppliedCoupon(null);
     setConfirmedReg(null);
+    setEmailDispatchStatus(null);
     setConfirmedInstallment(null);
     setSubmitError('');
     setBirthDateError('');
@@ -798,20 +801,23 @@ export default function RegistrationModal({
         throw new Error(CONNECTION_SUBMIT_ERROR_MSG);
       }
 
+      setEmailDispatchStatus({ status: 'sending' });
       void (async () => {
         try {
-          await sendRegistrationNotificationEmail({
-            notificationEmail: raceConfig?.notificationEmail,
+          await sendRegistrationEmailViaApi({
             raceTitle: getRaceFullTitle(raceConfig),
             registration: created,
             uploadedUrl: uploaded.secureUrl,
           });
+          setEmailDispatchStatus({ status: 'sent' });
         } catch (err) {
-          console.error('[Inscripción] Error enviando notificación EmailJS en segundo plano:', {
-            status: err?.status,
-            text: err?.text,
+          const reason = err?.message || 'Error desconocido al enviar el correo.';
+          console.warn('[Inscripción] La inscripción se guardó en Firestore, pero falló el envío de correo SMTP:', {
+            reason,
+            code: created?.code,
             err,
           });
+          setEmailDispatchStatus({ status: 'failed', error: reason });
         }
       })();
       setConfirmedReg(created);
