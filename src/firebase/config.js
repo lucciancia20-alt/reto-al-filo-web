@@ -435,7 +435,7 @@ export async function saveGalleryOrderToFirestore(orderedPhotos) {
   return { ok: true };
 }
 
-export const MAX_UPLOAD_SIZE_BYTES = 8 * 1024 * 1024;
+export const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024;
 export const ALLOWED_UPLOAD_MIME_TYPES = [
   'image/jpeg',
   'image/png',
@@ -444,7 +444,7 @@ export const ALLOWED_UPLOAD_MIME_TYPES = [
 ];
 
 /**
- * Valida en cliente tipo MIME y tamaño máximo (8 MB) antes de subir a Cloudinary.
+ * Valida en cliente tipo MIME y tamaño máximo (10 MB) antes de subir a Cloudinary.
  */
 export function validateUploadFile(file) {
   if (!file) {
@@ -457,7 +457,7 @@ export function validateUploadFile(file) {
   }
 
   if (typeof file.size === 'number' && file.size > MAX_UPLOAD_SIZE_BYTES) {
-    throw new Error('El archivo supera el tamaño máximo permitido de 8 MB.');
+    throw new Error('El archivo supera el tamaño máximo permitido de 10 MB.');
   }
 
   return file;

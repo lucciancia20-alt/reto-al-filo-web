@@ -59,20 +59,29 @@ export function getOptimizedReceiptUrl(url, { width = 1200, format = '' } = {}) 
   return trimmed.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
 }
 
+const COMPRESSIBLE_RECEIPT_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
 /**
  * Comprime una imagen de comprobante en el navegador mediante HTML5 Canvas antes de subirla:
- * - Solo procesa imágenes (`image/*`, excluyendo SVG); los PDF u otros archivos se devuelven intactos.
- * - Redimensiona manteniendo proporción a un máximo de `maxDimension` px en su lado más largo (nunca agranda).
- * - Exporta como JPEG (`quality = 0.78`) sobre fondo blanco para preservar legibilidad de transparencias.
+ * - Solo procesa imágenes JPEG, PNG o WEBP; los PDF u otros archivos se devuelven intactos.
+ * - Redimensiona manteniendo proporción con un máximo de `maxWidth` (1200 px) x `maxHeight` (2000 px),
+ *   sin agrandar nunca imágenes más chicas (ideal para capturas verticales de billeteras virtuales).
+ * - Dibuja fondo blanco y exporta como JPEG (`quality = 0.75`).
  * - Si falla cualquier paso o el resultado es igual/más pesado que el original, hace fallback al archivo original.
  *
  * @param {File} file
- * @param {{ maxDimension?: number, quality?: number, outputType?: string }} [options]
+ * @param {{ maxWidth?: number, maxHeight?: number, maxDimension?: number, quality?: number, outputType?: string }} [options]
  * @returns {Promise<File>}
  */
 export async function compressReceiptImage(
   file,
-  { maxDimension = 1200, quality = 0.78, outputType = 'image/jpeg' } = {}
+  {
+    maxWidth = 1200,
+    maxHeight = 2000,
+    maxDimension,
+    quality = 0.75,
+    outputType = 'image/jpeg',
+  } = {}
 ) {
   if (!file || typeof file !== 'object') {
     return file;
@@ -81,12 +90,11 @@ export async function compressReceiptImage(
   const mime = String(file.type || '').toLowerCase();
   const fileName = String(file.name || '');
 
-  // Nunca tocar PDFs ni archivos que no sean imágenes rasterizadas
+  // Nunca tocar PDFs ni archivos fuera de JPEG / PNG / WEBP
   if (
     mime === 'application/pdf' ||
     fileName.toLowerCase().endsWith('.pdf') ||
-    !mime.startsWith('image/') ||
-    mime === 'image/svg+xml'
+    !COMPRESSIBLE_RECEIPT_MIME_TYPES.has(mime)
   ) {
     return file;
   }
@@ -94,6 +102,9 @@ export async function compressReceiptImage(
   if (typeof document === 'undefined' || typeof Image === 'undefined' || typeof URL === 'undefined') {
     return file;
   }
+
+  const effectiveMaxWidth = typeof maxDimension === 'number' ? maxDimension : maxWidth;
+  const effectiveMaxHeight = typeof maxDimension === 'number' ? maxDimension : maxHeight;
 
   let objectUrl = '';
   try {
@@ -112,8 +123,7 @@ export async function compressReceiptImage(
       return file;
     }
 
-    const longestSide = Math.max(origWidth, origHeight);
-    const scale = longestSide > maxDimension ? maxDimension / longestSide : 1;
+    const scale = Math.min(1, effectiveMaxWidth / origWidth, effectiveMaxHeight / origHeight);
     const targetWidth = Math.max(1, Math.round(origWidth * scale));
     const targetHeight = Math.max(1, Math.round(origHeight * scale));
 
@@ -128,10 +138,8 @@ export async function compressReceiptImage(
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    if (outputType === 'image/jpeg') {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, targetWidth, targetHeight);
-    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, targetWidth, targetHeight);
     ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
     const blob = await new Promise((resolve) => {

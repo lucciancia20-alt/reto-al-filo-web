@@ -607,8 +607,9 @@ export default function RegistrationModal({
       } else {
         setInstStep(`Optimizando y subiendo comprobante de Cuota ${instNum}/3...`);
         const fileToUpload = await compressReceiptImage(instFile, {
-          maxDimension: 1200,
-          quality: 0.78,
+          maxWidth: 1200,
+          maxHeight: 2000,
+          quality: 0.75,
         });
         uploaded = await uploadImageToCloudinary(fileToUpload, {
           folder: 'reto-al-filo/comprobantes',
@@ -747,8 +748,9 @@ export default function RegistrationModal({
         } else {
           setSubmitStep('Optimizando y subiendo comprobante de pago de forma segura...');
           const fileToUpload = await compressReceiptImage(receiptFile, {
-            maxDimension: 1200,
-            quality: 0.78,
+            maxWidth: 1200,
+            maxHeight: 2000,
+            quality: 0.75,
           });
           uploaded = await uploadImageToCloudinary(fileToUpload, {
             folder: 'reto-al-filo/comprobantes',
@@ -1472,7 +1474,7 @@ export default function RegistrationModal({
                         : `Subí la captura, foto o PDF de la Cuota ${instForm.installmentNumber}/3`}
                     </p>
                     <p className="text-[11px] text-stone-400 mt-0.5">
-                      Formatos aceptados: JPG, PNG, WEBP o PDF (máx. 8 MB).
+                      Formatos aceptados: JPG, PNG, WEBP o PDF (máx. 10 MB).
                     </p>
                     <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
                       <label className="inline-flex items-center gap-2 rounded-xl bg-orange-600/85 hover:bg-orange-600 text-zinc-950 font-display font-bold text-xs uppercase tracking-wider px-4 py-2.5 cursor-pointer transition-colors">
@@ -2526,7 +2528,7 @@ export default function RegistrationModal({
                         : 'Subí la captura de pantalla, foto o PDF del comprobante'}
                     </p>
                     <p className="text-[11px] text-stone-400 mt-0.5">
-                      Formatos aceptados: JPG, PNG, WEBP o PDF (máx. 8 MB).
+                      Formatos aceptados: JPG, PNG, WEBP o PDF (máx. 10 MB).
                     </p>
                     <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
                       <label className="inline-flex items-center gap-2 rounded-xl bg-orange-600/85 hover:bg-orange-600 text-zinc-950 font-display font-bold text-xs uppercase tracking-wider px-4 py-2.5 cursor-pointer transition-colors">

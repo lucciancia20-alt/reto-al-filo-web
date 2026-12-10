@@ -1968,7 +1968,7 @@ export default function AdminRegistrationsTab({
                         className="inline-flex items-center gap-1 rounded-lg bg-transparent shadow-none text-sky-300/90 hover:text-sky-200 border border-sky-300/45 hover:border-sky-300/75 text-[10px] sm:text-[11px] font-medium px-2 py-1 transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Comprobante</span>
+                        <span className="hidden sm:inline">Ver comprobante</span>
                       </a>
                     ) : (
                       pricing.discountSource === 'coupon' &&

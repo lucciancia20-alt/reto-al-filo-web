@@ -221,7 +221,7 @@ function buildAdminEmail(data) {
     .map(([label, value]) => {
       const renderedValue =
         label === 'Comprobante' && data.receiptUrl
-          ? `<a href="${escapeHtml(data.receiptUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.receiptUrl)}</a>`
+          ? `<a href="${escapeHtml(data.receiptUrl)}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 6px 12px; background: #18181b; color: #f97316; text-decoration: none; font-weight: bold; border-radius: 6px; border: 1px solid #f97316;">Ver comprobante</a>`
           : escapeHtml(value);
       return `<tr><td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e7; color: #52525b; width: 38%;">${escapeHtml(label)}</td><td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e7; color: #18181b;">${renderedValue}</td></tr>`;
     })
