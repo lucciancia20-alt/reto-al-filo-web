@@ -11,6 +11,7 @@ import {
   Mountain,
   CheckCircle2,
   PackageCheck,
+  ChevronDown,
 } from 'lucide-react';
 import { RACE_CONFIG, computeClosingTime, getStartTime } from '../data/raceConfig';
 import { GPX_TRACKS, interpolatePointAtKm } from '../data/gpxTracks';
@@ -562,38 +563,84 @@ export default function CircuitSection({
         </div>
 
         {/* Selector de Pestañas (27K Competitivo vs 13K Competitivo) */}
-        <div
-          role="tablist"
-          aria-label="Seleccionar distancia del circuito"
-          className="mt-3 flex justify-center"
-        >
-          <div className="inline-grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-zinc-950 border border-orange-500 w-full max-w-md">
-            {Object.values(circuits).map((circuit) => {
-              const isSelected = circuit.id === activeDistance;
-              const is13K = circuit.id === '13K';
-              const tabColorClass = isSelected
-                ? is13K
-                  ? 'bg-zinc-950 text-red-500 border-2 border-red-500'
-                  : 'bg-zinc-950 text-cyan-400 border-2 border-cyan-400'
-                : is13K
-                  ? 'bg-zinc-950 text-red-500 border-2 border-red-500/40 opacity-80 hover:opacity-100 hover:border-red-500'
-                  : 'bg-zinc-950 text-cyan-400 border-2 border-cyan-500/40 opacity-80 hover:opacity-100 hover:border-cyan-400';
-              return (
-                <button
-                  key={circuit.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => {
-                    setHoverPoint(null);
-                    onSelectDistance(circuit.id);
-                  }}
-                  className={`py-1.5 px-3.5 rounded-xl font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer ${tabColorClass}`}
-                >
-                  {circuit.tabLabel}
-                </button>
-              );
-            })}
+        <div className="mt-4 flex flex-col items-center">
+          <div className="text-center mb-2">
+            <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-extrabold uppercase tracking-[0.16em] text-orange-400">
+              <ChevronDown className="w-4 h-4 text-orange-400/90" aria-hidden="true" />
+              <span>Elegí tu distancia</span>
+              <ChevronDown className="w-4 h-4 text-orange-400/90" aria-hidden="true" />
+            </div>
+            <p className="mt-0.5 text-[11px] sm:text-xs text-stone-400">
+              Tocá para ver el recorrido y altimetría de cada distancia
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Seleccionar distancia del circuito"
+            className="w-full flex justify-center"
+          >
+            <div className="inline-grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-zinc-950 border border-orange-500 w-full max-w-md shadow-lg shadow-black/40">
+              {Object.values(circuits).map((circuit) => {
+                const isSelected = circuit.id === activeDistance;
+                const is13K = circuit.id === '13K';
+                const tabColorClass = isSelected
+                  ? is13K
+                    ? 'bg-red-500/15 text-red-400 border-2 border-red-500 shadow-[0_0_14px_rgba(239,68,68,0.22)]'
+                    : 'bg-cyan-500/15 text-cyan-300 border-2 border-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.22)]'
+                  : is13K
+                    ? 'bg-stone-900/90 text-red-400/90 border-2 border-red-500/55 hover:bg-red-500/10 hover:text-red-300 hover:border-red-400 active:scale-[0.98]'
+                    : 'bg-stone-900/90 text-cyan-300/90 border-2 border-cyan-500/55 hover:bg-cyan-500/10 hover:text-cyan-200 hover:border-cyan-400 active:scale-[0.98]';
+                const dotClass = isSelected
+                  ? is13K
+                    ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)]'
+                    : 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]'
+                  : is13K
+                    ? 'border border-red-400/80 bg-transparent'
+                    : 'border border-cyan-400/80 bg-transparent';
+                return (
+                  <button
+                    key={circuit.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      setHoverPoint(null);
+                      onSelectDistance(circuit.id);
+                    }}
+                    className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 sm:px-4 rounded-xl font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${tabColorClass}`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 transition-all ${dotClass}`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{circuit.tabLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div
+            aria-live="polite"
+            className={`mt-2.5 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs border transition-colors ${
+              is13KActive
+                ? 'bg-red-950/35 border-red-500/60 text-stone-200'
+                : 'bg-cyan-950/35 border-cyan-500/60 text-stone-200'
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                is13KActive ? 'bg-red-500' : 'bg-cyan-400'
+              }`}
+              aria-hidden="true"
+            />
+            <span>
+              Distancia elegida:{' '}
+              <strong className={is13KActive ? 'text-red-400' : 'text-cyan-300'}>
+                {currentCircuit.tabLabel}
+              </strong>
+            </span>
           </div>
         </div>
 
