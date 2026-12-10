@@ -580,24 +580,24 @@ export default function CircuitSection({
             aria-label="Seleccionar distancia del circuito"
             className="w-full flex justify-center"
           >
-            <div className="inline-grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-zinc-950 border border-orange-500 w-full max-w-md shadow-lg shadow-black/40">
+            <div className="inline-grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-zinc-950 border border-orange-500 w-full max-w-md">
               {Object.values(circuits).map((circuit) => {
                 const isSelected = circuit.id === activeDistance;
                 const is13K = circuit.id === '13K';
                 const tabColorClass = isSelected
                   ? is13K
-                    ? 'bg-red-500/15 text-red-400 border-2 border-red-500 shadow-[0_0_14px_rgba(239,68,68,0.22)]'
-                    : 'bg-cyan-500/15 text-cyan-300 border-2 border-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.22)]'
+                    ? 'bg-zinc-950 text-red-500 border-2 border-red-500'
+                    : 'bg-zinc-950 text-cyan-400 border-2 border-cyan-400'
                   : is13K
-                    ? 'bg-stone-900/90 text-red-400/90 border-2 border-red-500/55 hover:bg-red-500/10 hover:text-red-300 hover:border-red-400 active:scale-[0.98]'
-                    : 'bg-stone-900/90 text-cyan-300/90 border-2 border-cyan-500/55 hover:bg-cyan-500/10 hover:text-cyan-200 hover:border-cyan-400 active:scale-[0.98]';
+                    ? 'bg-zinc-950 text-red-500/75 border border-red-500/45 hover:text-red-500 hover:border-red-500 active:scale-[0.98]'
+                    : 'bg-zinc-950 text-cyan-400/75 border border-cyan-400/45 hover:text-cyan-400 hover:border-cyan-400 active:scale-[0.98]';
                 const dotClass = isSelected
                   ? is13K
-                    ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)]'
-                    : 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]'
+                    ? 'bg-red-500'
+                    : 'bg-cyan-400'
                   : is13K
-                    ? 'border border-red-400/80 bg-transparent'
-                    : 'border border-cyan-400/80 bg-transparent';
+                    ? 'border border-red-500/75 bg-transparent'
+                    : 'border border-cyan-400/75 bg-transparent';
                 return (
                   <button
                     key={circuit.id}
@@ -608,10 +608,10 @@ export default function CircuitSection({
                       setHoverPoint(null);
                       onSelectDistance(circuit.id);
                     }}
-                    className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 sm:px-4 rounded-xl font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${tabColorClass}`}
+                    className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 py-2 px-3 sm:px-4 rounded-xl font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${tabColorClass}`}
                   >
                     <span
-                      className={`w-2 h-2 rounded-full shrink-0 transition-all ${dotClass}`}
+                      className={`w-2 h-2 rounded-full shrink-0 transition-colors ${dotClass}`}
                       aria-hidden="true"
                     />
                     <span className="truncate">{circuit.tabLabel}</span>
@@ -623,10 +623,10 @@ export default function CircuitSection({
 
           <div
             aria-live="polite"
-            className={`mt-2.5 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs border transition-colors ${
+            className={`mt-2.5 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs bg-zinc-950 border transition-colors ${
               is13KActive
-                ? 'bg-red-950/35 border-red-500/60 text-stone-200'
-                : 'bg-cyan-950/35 border-cyan-500/60 text-stone-200'
+                ? 'border-red-500/70 text-stone-200'
+                : 'border-cyan-500/70 text-stone-200'
             }`}
           >
             <span
@@ -637,7 +637,7 @@ export default function CircuitSection({
             />
             <span>
               Distancia elegida:{' '}
-              <strong className={is13KActive ? 'text-red-400' : 'text-cyan-300'}>
+              <strong className={is13KActive ? 'text-red-500' : 'text-cyan-400'}>
                 {currentCircuit.tabLabel}
               </strong>
             </span>
