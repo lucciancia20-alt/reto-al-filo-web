@@ -354,22 +354,27 @@ export default function CircuitSection({
   const currentCircuit = circuits[activeDistance] || circuits['27K'];
   const track = currentCircuit.customGpx || GPX_TRACKS[activeDistance] || GPX_TRACKS['27K'];
 
-  const stations = useMemo(() => {
-    const list = Array.isArray(currentCircuit.hydrationStations)
-      ? currentCircuit.hydrationStations
-      : [];
-    return list.map((st, index) => {
-      const interp = interpolatePointAtKm(track.points, st.km);
-      return {
-        ...st,
-        shortCode: `PA${index + 1}`,
-        km: interp.km,
-        alt: interp.alt,
-        lat: interp.lat,
-        lon: interp.lon,
-      };
-    });
-  }, [currentCircuit.hydrationStations, track.points]);
+  const stationsByCircuit = useMemo(() => {
+    const map = {};
+    for (const circuit of Object.values(circuits)) {
+      const circuitTrack = circuit.customGpx || GPX_TRACKS[circuit.id] || GPX_TRACKS['27K'];
+      const list = Array.isArray(circuit.hydrationStations) ? circuit.hydrationStations : [];
+      map[circuit.id] = list.map((st, index) => {
+        const interp = interpolatePointAtKm(circuitTrack.points, st.km);
+        return {
+          ...st,
+          shortCode: `PA${index + 1}`,
+          km: interp.km,
+          alt: interp.alt,
+          lat: interp.lat,
+          lon: interp.lon,
+        };
+      });
+    }
+    return map;
+  }, [circuits]);
+
+  const stations = stationsByCircuit[currentCircuit.id] || [];
 
   const elevationSvg = useMemo(
     () => buildElevationSvg(track.points, track.totalKm, track.minAlt, track.maxAlt),
@@ -1023,19 +1028,33 @@ export default function CircuitSection({
               </div>
             </div>
 
-            {/* Lista de Puestos de Hidratación */}
-            <div className="mt-2.5 min-h-[34px] flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-orange-500/30">
-              <div className="flex flex-wrap gap-1.5">
-                {stations.map((st) => (
-                  <span
-                    key={st.id || st.shortCode}
-                    className="inline-flex items-center gap-1.5 text-[11px] bg-stone-950 border border-orange-500/70 text-stone-200 px-2.5 py-1 rounded-xl"
+            {/* Lista de Puestos de Hidratación (altura estable en escritorio entre 27K y 13K) */}
+            <div className="mt-2.5 min-h-[34px] pt-2 border-t border-orange-500/30 sm:grid">
+              {Object.values(circuits).map((c) => {
+                const isActive = c.id === currentCircuit.id;
+                const circuitStations = stationsByCircuit[c.id] || [];
+                return (
+                  <div
+                    key={`stations-${c.id}`}
+                    aria-hidden={!isActive}
+                    className={`sm:[grid-area:1/1] flex-wrap items-start content-start gap-1.5 ${
+                      isActive
+                        ? 'flex'
+                        : 'hidden sm:flex sm:invisible sm:pointer-events-none sm:select-none'
+                    }`}
                   >
-                    <Droplets className="w-3.5 h-3.5 text-sky-400" />
-                    {st.label} (KM {st.km}) · {st.alt}m
-                  </span>
-                ))}
-              </div>
+                    {circuitStations.map((st) => (
+                      <span
+                        key={st.id || st.shortCode}
+                        className="inline-flex items-center gap-1.5 text-[11px] bg-stone-950 border border-orange-500/70 text-stone-200 px-2.5 py-1 rounded-xl"
+                      >
+                        <Droplets className="w-3.5 h-3.5 text-sky-400" />
+                        {st.label} (KM {st.km}) · {st.alt}m
+                      </span>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
